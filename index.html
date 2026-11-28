@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Lotto AI Analyzer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--muted:#9aabc2;--line:#26364d;--accent:#8bd5ff;--green:#8ce0b1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d,#0b1220 40%);color:#f4f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.logo{width:46px;height:46px;border-radius:15px;background:#1e3851;display:grid;place-items:center;font-size:24px}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:1.6px;font-weight:700}.top h1{font-size:23px;margin:2px 0}.sub{color:var(--muted);font-size:13px}
+.card{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 10px 28px #0002}.card h2{font-size:17px;margin:0 0 12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+button,.btn{border:0;border-radius:12px;padding:13px 15px;background:#b9e7ff;color:#092033;font-weight:750;font-size:15px;cursor:pointer;text-align:center;text-decoration:none;display:inline-block}
+button.secondary,.btn.secondary{background:#263950;color:#eff7ff;border:1px solid #3a526e}button:disabled{opacity:.45}
+select,input[type=file]{width:100%;padding:12px;border:1px solid #40536b;background:#0e1929;color:#fff;border-radius:11px;font-size:15px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 7px}.status{padding:11px 12px;border-radius:11px;background:#0d1928;color:var(--muted);font-size:13px;line-height:1.45}.status.ok{color:var(--green)}.status.warn{color:#ffd38b}
+.nums{display:flex;gap:6px;justify-content:space-between;margin:9px 0}.ball{width:clamp(34px,10vw,44px);height:clamp(34px,10vw,44px);border-radius:50%;display:grid;place-items:center;background:#e6f4ff;color:#132b42;font-weight:800;font-size:14px;flex-shrink:0}
+.pick{padding:11px 0;border-bottom:1px solid var(--line)}.pick:last-child{border:0}.pickhead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:12px;background:#0d1928;border-radius:12px}.stat b{font-size:21px;display:block}.stat span{font-size:12px;color:var(--muted)}
+small,.fine{color:var(--muted);font-size:12px;line-height:1.5}.hidden{display:none}.pill{border:1px solid #3b536d;border-radius:999px;padding:5px 9px;color:var(--accent);font-size:11px}
+a{color:var(--accent)}.footer{margin-top:22px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">🎱</div><div><div class="eyebrow">STATYSTYKA • ARCHIWUM • GENERATOR</div><h1>LOTTO AI ANALYZER</h1><div class="sub">Narzędzie analityczne Lotto 6 z 49</div></div></header>
+
+<section class="card">
+<h2>1. Wczytaj archiwum losowań</h2>
+<p class="fine">Pobierz aktualny plik CSV z archiwum MBNet i wybierz go poniżej. Aplikacja przetwarza dane na Twoim urządzeniu.</p>
+<a class="btn secondary" href="https://www.mbnet.com.pl/bazy/lotto.csv" target="_blank" rel="noopener">Pobierz archiwum Lotto CSV ↗</a>
+<label for="csv">Wybierz pobrany plik CSV</label><input id="csv" type="file" accept=".csv,text/csv">
+<div id="dbstatus" class="status warn" style="margin-top:11px">Nie wczytano jeszcze archiwum. Generator demonstracyjny nie sprawdza historii.</div>
+</section>
+
+<section class="card">
+<h2>2. Generator kombinacji</h2>
+<div class="row"><div><label for="amount">Liczba zestawów</label><select id="amount"><option>10</option><option>20</option><option>50</option><option>100</option></select></div><div><label for="method">Metoda</label><select id="method"><option value="uniform">Losowanie równomierne</option><option value="balanced">Zrównoważony rozkład</option></select></div></div>
+<button id="generate" style="width:100%;margin-top:14px">✨ Generuj zestawy</button>
+<div id="results" style="margin-top:12px"><div class="status">Po wczytaniu archiwum wygeneruję kombinacje, których nie ma w bazie.</div></div>
+<button id="copy" class="secondary hidden" style="width:100%;margin-top:10px">Kopiuj zestawy</button>
+</section>
+
+<section class="card">
+<h2>3. Statystyki archiwum</h2>
+<div id="stats" class="status">Wczytaj CSV, aby zobaczyć liczbę losowań, najczęstsze liczby i średnią sumę.</div>
+</section>
+
+<section class="card">
+<h2>4. Ważne informacje</h2>
+<p class="fine">Każda kombinacja 6 z 49 ma dokładnie takie samo prawdopodobieństwo w kolejnym losowaniu: 1 do 13 983 816. Zestaw, który nie padł w przeszłości, nie ma przewagi nad zestawem, który już padł. Częstotliwości i pary opisują wyłącznie historię — nie przewidują przyszłości.</p>
+<p class="fine">Aplikacja nie przyjmuje zakładów, nie łączy się z kontem gracza i nie zachęca do zwiększania stawek. Ustal z góry limit wydatków; nie próbuj odrabiać strat.</p>
+</section>
+<div class="footer fine">Źródło danych: MBNet — baza CSV Lotto (od 27.01.1957). Dane archiwalne należy okresowo pobierać ponownie, aby uwzględnić nowe losowania.</div>
+</main>
+<script>
+let historySet=new Set(),draws=[],lastPicks=[];
+const $=id=>document.getElementById(id);
+function parseCSV(text){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());
+ if(!lines.length)throw Error('Plik jest pusty.');
+ const header=lines[0].split(';').map(x=>x.trim().toLowerCase());
+ let idx=header.indexOf('liczby');
+ if(idx<0)throw Error('Nie znaleziono kolumny „liczby”. Użyj CSV z MBNet.');
+ const out=[];
+ for(let i=1;i<lines.length;i++){
+  const cols=lines[i].split(';'); if(!cols[idx])continue;
+  const nums=cols[idx].split(',').map(x=>Number(x.trim()));
+  if(nums.length===6&&nums.every(n=>Number.isInteger(n)&&n>=1&&n<=49)&&new Set(nums).size===6)out.push(nums.sort((a,b)=>a-b));
+ }
+ if(!out.length)throw Error('Nie udało się odczytać losowań z kolumny „liczby”.');
+ return out;
+}
+$('csv').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const parsed=parseCSV(await file.text());draws=parsed;historySet=new Set(parsed.map(a=>a.join('-')));
+ $('dbstatus').className='status ok';$('dbstatus').textContent=`Archiwum wczytane poprawnie: ${draws.length.toLocaleString('pl-PL')} losowań, ${historySet.size.toLocaleString('pl-PL')} różnych zestawów.`;
+ renderStats();$('results').innerHTML='<div class="status ok">Baza gotowa. Możesz generować zestawy nieobecne w zaimportowanym archiwum.</div>';
+ }catch(err){$('dbstatus').className='status warn';$('dbstatus').textContent=err.message;}
+});
+function renderStats(){
+ const freq=Array(50).fill(0),sums=[],odd=Array(7).fill(0);
+ draws.forEach(d=>{let s=0,o=0;d.forEach(n=>{freq[n]++;s+=n;if(n%2)o++});sums.push(s);odd[o]++});
+ const top=freq.map((v,n)=>({n,v})).slice(1).sort((a,b)=>b.v-a.v).slice(0,10);
+ $('stats').innerHTML=`<div class="stats"><div class="stat"><b>${draws.length.toLocaleString('pl-PL')}</b><span>losowań w pliku</span></div><div class="stat"><b>${historySet.size.toLocaleString('pl-PL')}</b><span>unikalnych zestawów</span></div><div class="stat"><b>${(sums.reduce((a,b)=>a+b,0)/sums.length).toFixed(1)}</b><span>średnia suma 6 liczb</span></div><div class="stat"><b>${(historySet.size/13983816*100).toFixed(3)}%</b><span>wszystkich kombinacji w historii</span></div></div><p class="fine" style="margin-top:12px">Najczęściej losowane liczby (opis przeszłości): ${top.map(x=>`${x.n} (${x.v})`).join(', ')}</p>`;
+}
+function makeCandidate(method){
+ let a=[];
+ if(method==='uniform'){while(a.length<6){let n=1+Math.floor(Math.random()*49);if(!a.includes(n))a.push(n)}}
+ else{
+  // Rozłożenie po przedziałach wyłącznie dla różnorodności zestawów, nie dla przewagi.
+  const ranges=[[1,10],[11,20],[21,30],[31,40],[41,49]];
+  let slots=[1,1,1,1,2];for(let i=slots.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
+  for(let i=0;i<ranges.length;i++)for(let k=0;k<slots[i];k++){let [lo,hi]=ranges[i],n;do{n=lo+Math.floor(Math.random()*(hi-lo+1))}while(a.includes(n));a.push(n)}
+ }
+ return a.sort((x,y)=>x-y);
+}
+$('generate').addEventListener('click',()=>{
+ if(!historySet.size){$('results').innerHTML='<div class="status warn">Najpierw wczytaj archiwum CSV. Bez niego nie mogę potwierdzić, że zestawy nigdy wcześniej nie padły.</div>';return}
+ const count=Number($('amount').value),method=$('method').value,picks=new Set();let tries=0,max=200000;
+ while(picks.size<count&&tries<max){tries++;let c=makeCandidate(method),key=c.join('-');if(!historySet.has(key))picks.add(key)}
+ if(picks.size<count){$('results').innerHTML='<div class="status warn">Nie udało się uzyskać pełnej liczby zestawów. Spróbuj ponownie.</div>';return}
+ lastPicks=[...picks].map(k=>k.split('-').map(Number));
+ $('results').innerHTML=lastPicks.map((a,i)=>`<div class="pick"><div class="pickhead"><span>ZESTAW ${String(i+1).padStart(2,'0')}</span><span class="pill">nie znaleziono w bazie</span></div><div class="nums">${a.map(n=>`<span class="ball">${String(n).padStart(2,'0')}</span>`).join('')}</div></div>`).join('')+`<p class="fine">Sprawdzono każdy wygenerowany zestaw z ${historySet.size.toLocaleString('pl-PL')} unikalnymi zestawami w zaimportowanym pliku.</p>`;
+ $('copy').classList.remove('hidden');
+});
+$('copy').addEventListener('click',async()=>{
+ const txt=lastPicks.map((a,i)=>`${i+1}. ${a.map(n=>String(n).padStart(2,'0')).join(' ')}`).join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copy').textContent='Skopiowano ✓';}catch(e){$('copy').textContent='Zaznacz i skopiuj ręcznie';}
+});
+</script></body></html>
